@@ -38,3 +38,8 @@ nosetests.xml
 venv
 app.db
 microblog.log*
+
+coverage.xml
+profile_output.prof
+venv/
+bandit-report.json
