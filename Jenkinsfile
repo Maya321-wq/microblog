@@ -40,7 +40,9 @@ pipeline {
     }
     stage('SonarQube Analysis') {
       steps {
-        withSonarQubeEnv("${SONARQUBE_SERVER}") { sh 'sonar-scanner' }
+        withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+          withSonarQubeEnv("${SONARQUBE_SERVER}") { sh 'sonar-scanner' }
+        }
       }
     }
     stage('Quality Gate') {
