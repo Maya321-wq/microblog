@@ -33,7 +33,7 @@ pipeline {
       steps {
         sh '''
           . ${VENV}/bin/activate
-          pytest --cov=app --cov-report=xml || true
+          pytest --cov=app --cov-report=xml
         '''
       }
       post { always { archiveArtifacts artifacts: 'coverage.xml', allowEmptyArchive: true } }
@@ -41,7 +41,9 @@ pipeline {
     stage('SonarQube Analysis') {
       steps {
         withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-          withSonarQubeEnv("${SONARQUBE_SERVER}") { sh 'sonar-scanner' }
+          withSonarQubeEnv("${SONARQUBE_SERVER}") {
+            sh 'sonar-scanner -Dsonar.login="$SONAR_TOKEN"'
+          }
         }
       }
     }
