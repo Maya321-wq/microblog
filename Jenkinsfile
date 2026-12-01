@@ -59,17 +59,21 @@ pipeline {
   }
   post {
     success {
-      try {
-        slackSend channel: '#jenkins-notify', color: 'good', message: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})"
-      } catch (Exception e) {
-        echo "Slack success notification failed: ${e.message}"
+      script {
+        try {
+          slackSend channel: '#jenkins-notify', color: 'good', message: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})"
+        } catch (Exception e) {
+          echo "Slack success notification failed: ${e.message}"
+        }
       }
     }
     failure {
-      try {
-        slackSend channel: '#jenkins-notify', color: 'danger', message: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})"
-      } catch (Exception e) {
-        echo "Slack failure notification failed: ${e.message}"
+      script {
+        try {
+          slackSend channel: '#jenkins-notify', color: 'danger', message: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})"
+        } catch (Exception e) {
+          echo "Slack failure notification failed: ${e.message}"
+        }
       }
     }
   }
