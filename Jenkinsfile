@@ -1,9 +1,11 @@
 pipeline {
   agent any
-  triggers { cron('H 2 * * *') }   // nightly build ~2 AM
+  triggers {
+    cron('H 2 * * *')
+    githubPush()
+  }
   environment {
     VENV = 'venv'
-    SONARQUBE_SERVER = 'MySonar'
   }
   stages {
     stage('Checkout') {
@@ -40,11 +42,7 @@ pipeline {
     }
     stage('SonarQube Analysis') {
       steps {
-        withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-          withSonarQubeEnv("${SONARQUBE_SERVER}") {
-            sh 'sonar-scanner -Dsonar.login="$SONAR_TOKEN"'
-          }
-        }
+        withSonarQubeEnv('MySonar') { sh 'sonar-scanner' }
       }
     }
     stage('Quality Gate') {
@@ -60,7 +58,19 @@ pipeline {
     }
   }
   post {
-    success { slackSend channel: '#jenkins-notify', color: 'good',   message: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})" }
-    failure { slackSend channel: '#jenkins-notify', color: 'danger', message: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})" }
+    success {
+      try {
+        slackSend channel: '#jenkins-notify', color: 'good', message: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})"
+      } catch (Exception e) {
+        echo "Slack success notification failed: ${e.message}"
+      }
+    }
+    failure {
+      try {
+        slackSend channel: '#jenkins-notify', color: 'danger', message: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})"
+      } catch (Exception e) {
+        echo "Slack failure notification failed: ${e.message}"
+      }
+    }
   }
 }
