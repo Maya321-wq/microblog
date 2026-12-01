@@ -52,7 +52,7 @@ pipeline {
     }
     stage('Package Application') {
       steps {
-        sh 'tar --exclude=venv --exclude=.git -czf microblog-${BUILD_NUMBER}.tar.gz .'
+        sh 'tar --exclude=venv --exclude=.git -czf ../microblog-${BUILD_NUMBER}.tar.gz . && mv ../microblog-${BUILD_NUMBER}.tar.gz .'
         archiveArtifacts artifacts: 'microblog-*.tar.gz'
       }
     }
